@@ -1,0 +1,160 @@
+<main class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">FZ</div>
+      <div>
+        <strong>FlowZap AI</strong>
+        <span>Sales automation</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" type="button">Dashboard</button>
+      <button class="nav-item" type="button">Conversaciones</button>
+      <button class="nav-item" type="button">Automatizaciones</button>
+      <button class="nav-item" type="button">Reportes</button>
+    </nav>
+
+    <section class="assistant-card">
+      <span class="pulse"></span>
+      <p>Motor IA activo</p>
+      <strong>Detectando intencion, objeciones y oportunidades de cierre.</strong>
+    </section>
+  </aside>
+
+  <section class="workspace">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Demo SaaS conceptual</p>
+        <h1>Ventas por WhatsApp con IA</h1>
+      </div>
+    </header>
+
+    <section class="metrics-grid" aria-label="Metricas">
+      <article class="metric-card" *ngFor="let metric of metrics()">
+        <span>{{ metric.label }}</span>
+        <strong>{{ metric.value }}</strong>
+        <small>{{ metric.delta }}</small>
+      </article>
+    </section>
+
+    <section class="content-grid">
+      <div class="crm-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Pipeline</p>
+            <h2>Leads y clientes</h2>
+          </div>
+          <span>{{ leads().length }} registros</span>
+        </div>
+
+        <div class="pipeline">
+          <div class="pipeline-step" *ngFor="let stage of pipeline()">
+            <span>{{ stage.status }}</span>
+            <strong>{{ stage.count }}</strong>
+          </div>
+        </div>
+
+        <div class="lead-list">
+          <button
+            class="lead-row"
+            type="button"
+            *ngFor="let lead of leads()"
+            [class.selected]="lead.id === selectedLead().id"
+            (click)="selectLead(lead.id)"
+          >
+            <span class="avatar">{{ lead.name.slice(0, 1) }}</span>
+            <span class="lead-main">
+              <strong>{{ lead.name }}</strong>
+              <small>{{ lead.company }} · {{ lead.segment }}</small>
+            </span>
+            <span class="lead-meta">
+              <i [class]="'status ' + getStatusClass(lead.status)">{{ lead.status }}</i>
+              <small>{{ lead.value | currency:'MXN':'symbol-narrow':'1.0-0' }}</small>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="phone-panel">
+        <div class="phone">
+          <div class="phone-header">
+            <span class="avatar large">{{ selectedLead().name.slice(0, 1) }}</span>
+            <div>
+              <strong>{{ selectedLead().name }}</strong>
+              <small>{{ selectedLead().phone }} · {{ selectedLead().lastSeen }}</small>
+            </div>
+            <span class="online-dot"></span>
+          </div>
+
+          <div class="chat-window">
+            <div
+              class="message"
+              *ngFor="let message of selectedMessages()"
+              [class.inbound]="message.author === 'lead'"
+              [class.outbound]="message.author !== 'lead'"
+              [class.ai]="message.author === 'ai'"
+            >
+              <span>{{ getAuthorLabel(message.author) }}</span>
+              <p>{{ message.text }}</p>
+              <small>{{ message.time }}</small>
+            </div>
+          </div>
+
+          <form class="composer" (ngSubmit)="sendCustomNote()">
+            <input name="customNote" [(ngModel)]="customNote" placeholder="Escribe un mensaje de ventas..." autocomplete="off">
+            <button type="submit">Enviar</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="automation-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Automatizaciones</p>
+            <h2>Acciones rápidas</h2>
+          </div>
+        </div>
+
+        <div class="action-stack">
+          <button type="button" (click)="sendAutomaticMessage()">
+            <span>01</span>
+            Enviar mensaje automático
+          </button>
+          <button type="button" (click)="generateAiReply()">
+            <span>02</span>
+            Generar respuesta IA
+          </button>
+          <button type="button" (click)="scheduleFollowUp()">
+            <span>03</span>
+            Programar seguimiento
+          </button>
+          <button type="button" (click)="advanceStatus()">
+            <span>04</span>
+            Cambiar estado del lead
+          </button>
+        </div>
+
+        <section class="selected-summary">
+          <span [class]="'status ' + getStatusClass(selectedLead().status)">{{ selectedLead().status }}</span>
+          <h3>{{ selectedLead().company }}</h3>
+          <p>Probabilidad de respuesta: {{ selectedLead().responseRate }}%</p>
+          <div class="progress">
+            <span [style.width.%]="selectedLead().responseRate"></span>
+          </div>
+        </section>
+
+        <section class="activity-feed">
+          <h3>Actividad IA</h3>
+          <article *ngFor="let activity of activities()" [class]="'activity ' + activity.tone">
+            <span></span>
+            <div>
+              <strong>{{ activity.title }}</strong>
+              <p>{{ activity.detail }}</p>
+            </div>
+          </article>
+        </section>
+      </div>
+    </section>
+  </section>
+</main>
